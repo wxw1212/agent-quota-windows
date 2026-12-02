@@ -8,7 +8,7 @@
 
 🌐 官网：https://wxw1212.github.io/agent-quota-windows/ · 📦 [下载最新版](https://github.com/wxw1212/agent-quota-windows/releases/latest)
 
-基于开源项目 [QuotaBar](https://github.com/QuotaBar/QuotaBar)（[quota.bar](https://quota.bar/zh/)，MIT）移植的 Windows 桌面版，复刻原版功能、设计语言与视觉规范。
+基于开源项目 [QuotaBar](https://github.com/QuotaBar/QuotaBar)（[quota.bar](https://quota.bar/zh/)，作者 [@gentpan](https://github.com/gentpan) · © GiantAccel, LLC，MIT）移植的 Windows 桌面版，复刻原版功能、设计语言与视觉规范。macOS 用户请使用原版。
 
 </div>
 
