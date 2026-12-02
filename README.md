@@ -1,10 +1,12 @@
-<div align="center">
+﻿<div align="center">
 
 <img src="public/icon.png" alt="QuotaBar" width="96" height="96">
 
 # AgentQuota for Windows
 
 **AI 编码 Agent 额度监控工具——Claude Code、Codex、Cursor、Antigravity 等 33 家服务的剩余额度，在 Windows 托盘、顶部灵动岛、屏幕边缘停靠条或桌面卡片上抬眼即见。**
+
+🌐 官网：https://wxw1212.github.io/agent-quota-windows/ · 📦 [下载最新版](https://github.com/wxw1212/agent-quota-windows/releases/latest)
 
 基于开源项目 [QuotaBar](https://github.com/QuotaBar/QuotaBar)（[quota.bar](https://quota.bar/zh/)，MIT）移植的 Windows 桌面版，复刻原版功能、设计语言与视觉规范。
 

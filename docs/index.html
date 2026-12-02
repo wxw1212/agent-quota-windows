@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentQuota for Windows · AI 编码 Agent 额度监控</title>
+<meta name="description" content="AI 编码 Agent 额度监控工具：Claude Code、Codex、Cursor、Antigravity 等 33 家服务的剩余额度，在 Windows 托盘、灵动岛、边缘停靠条和桌面卡片上抬眼即见。">
+<meta property="og:title" content="AgentQuota for Windows">
+<meta property="og:description" content="Every AI coding agent quota at a glance on Windows.">
+<meta property="og:image" content="https://wxw1212.github.io/agent-quota-windows/assets/icon.png">
+<link rel="icon" href="assets/logos/quotabar-icon.png">
+<style>
+@font-face{font-family:'Instrument Sans';src:url(assets/fonts/InstrumentSans-Variable.ttf) format('truetype');font-weight:400 700;font-display:swap}
+:root{--bg:#0a0a0b;--card:#121214;--line:rgba(255,255,255,.08);--text:#f4f4f5;--muted:rgba(244,244,245,.58);--dim:rgba(244,244,245,.36);--live:#3dd68c;--amber:#f5a524;--red:#e5484d;--mono:'Cascadia Mono','JetBrains Mono','SF Mono',Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI Variable','Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.wm{font-family:'Instrument Sans',sans-serif;font-weight:600;letter-spacing:-.02em}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+[data-l="en"] .zh,[data-l="zh"] .en{display:none!important}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(10,10,11,.78);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;height:60px;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px}
+.brand img{width:26px;height:26px;border-radius:7px}
+.nav-links{display:flex;gap:22px;font-size:14px;color:var(--muted);flex:1}
+.nav-links a:hover{color:var(--text)}
+.lang{display:flex;background:rgba(255,255,255,.06);border-radius:999px;padding:3px;font-size:12px}
+.lang button{border:0;background:none;color:var(--muted);padding:4px 11px;border-radius:999px;cursor:pointer;font:inherit}
+.lang button.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.gh{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.gh:hover{color:#fff}
+
+/* hero */
+.hero{padding:96px 0 72px;text-align:center;position:relative;overflow:hidden}
+.hero:before{content:'';position:absolute;inset:-200px 0 auto;height:620px;background:radial-gradient(ellipse 50% 60% at 50% 30%,rgba(61,214,140,.16),transparent 70%);pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 13px;background:rgba(255,255,255,.03)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live)}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.08;margin:24px auto 20px;max-width:880px;letter-spacing:-.025em}
+.sub{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:680px;margin:0 auto}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-size:15px;font-weight:600;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-p{background:#fff;color:#000}
+.btn-s{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.btn-s:hover{background:rgba(255,255,255,.11)}
+.meta{margin-top:16px;font-size:12.5px;color:var(--dim)}
+
+/* stage */
+.stage{margin:64px auto 0;max-width:980px;height:500px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,#1b2a3a 0%,#2a1f3d 45%,#132a26 100%);position:relative;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.island{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#000;border-radius:0 0 18px 18px;padding:8px 16px;display:flex;align-items:center;gap:12px;font-size:12.5px}
+.island .sep{width:22px;height:6px;border-radius:9px;background:rgba(255,255,255,.08)}
+.island span{display:flex;align-items:center;gap:6px}
+.island img{width:15px;height:15px}
+.task{position:absolute;left:0;right:0;bottom:0;height:42px;background:rgba(20,20,24,.82);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:flex-end;padding:0 14px;gap:14px;font-size:12px;color:var(--muted)}
+.tray-ico{width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.tray-ico b{width:12px;height:4px;border-radius:2px;background:var(--live);box-shadow:0 6px 0 var(--amber)}
+.panel{position:absolute;right:18px;bottom:54px;width:320px;background:#000;border:.5px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;text-align:left}
+.pc{padding:9px;display:flex;flex-direction:column;gap:7px}
+.card{background:rgba(255,255,255,.06);border-radius:11px;padding:11px 12px}
+.ch{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin-bottom:9px}
+.ch img{width:15px;height:15px}
+.chip{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.6px;background:rgba(255,255,255,.1);border-radius:4px;padding:2px 5px;color:rgba(255,255,255,.8)}
+.ch .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--live)}
+.row{margin-top:8px}
+.rt{display:flex;align-items:center;gap:6px;font-size:11.5px;margin-bottom:5px}
+.tag{font-family:var(--mono);font-size:9px;font-weight:700;background:rgba(255,255,255,.1);border-radius:4px;padding:1px 4px;color:rgba(255,255,255,.7)}
+.steps{display:flex;gap:2px;height:6px}
+.steps i{flex:1;border-radius:1.5px;background:rgba(255,255,255,.14)}
+.rf{display:flex;justify-content:space-between;font-size:11px;margin-top:5px}
+.rf b{font-weight:600}
+.rf em{font-style:normal;color:var(--dim);font-family:var(--mono);font-size:10.5px}
+.pf{border-top:.5px solid rgba(255,255,255,.08);padding:9px 12px;font-size:10.5px;color:var(--dim);display:flex;align-items:center;gap:7px;background:rgba(15,15,16,.96)}
+.pf i{width:6px;height:6px;border-radius:50%;background:var(--live)}
+.dock{position:absolute;left:0;top:50%;transform:translateY(-58%);width:66px;background:#000;border-radius:0 17px 17px 0;padding:13px 0 9px;display:flex;flex-direction:column;align-items:center;gap:11px}
+.ring{width:44px;height:44px;position:relative;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring img{width:22px;height:22px;position:relative}
+.widget{position:absolute;left:96px;bottom:70px;width:200px;background:#1c1d21;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:15px;text-align:left}
+.widget .big{font-family:var(--mono);font-size:38px;font-weight:600;line-height:1.1;margin:8px 0 2px}
+.widget small{color:var(--dim);font-size:11px}
+
+/* sections */
+section{padding:96px 0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:1.4px;color:var(--live);text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.02em;margin:12px 0 14px}
+.lead{color:var(--muted);font-size:17px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:44px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.f .ic{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:19px;margin-bottom:16px}
+.f h3{font-size:16.5px;margin-bottom:7px}
+.f p{color:var(--muted);font-size:14px}
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:40px}
+.lg{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px}
+.lg img{width:20px;height:20px;object-fit:contain;flex-shrink:0}
+.lg img.neutral{filter:brightness(0) invert(1)}
+.ramp{height:14px;border-radius:999px;margin:36px 0 10px;background:linear-gradient(90deg,#3dd68c 0%,#3dd68c 50%,#8fd14f 62%,#e8c547 74%,#f5a524 84%,#e5484d 100%)}
+.rl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.code{background:#000;border:1px solid var(--line);border-radius:14px;padding:20px 22px;font-family:var(--mono);font-size:13px;color:#d4d4d8;overflow-x:auto;white-space:pre;line-height:1.75}
+.code .c{color:var(--dim)}
+.code .k{color:var(--live)}
+.final{text-align:center;border-top:1px solid var(--line);background:radial-gradient(ellipse 50% 80% at 50% 100%,rgba(61,214,140,.1),transparent 70%)}
+.final img{width:84px;height:84px;border-radius:20px;margin-bottom:18px}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(--dim)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+footer a:hover{color:#fff}
+@media(max-width:820px){.nav-links{display:none}.two{grid-template-columns:1fr}.stage{height:auto;min-height:540px}.widget{display:none}.panel{right:50%;transform:translateX(50%)}.dock{display:none}}
+</style>
+</head>
+<body data-l="zh">
+
+<nav><div class="wrap">
+  <a class="brand wm" href="#"><img src="assets/logos/quotabar-icon.png" alt="">AgentQuota</a>
+  <div class="nav-links">
+    <a href="#features"><span class="zh">功能</span><span class="en">Features</span></a>
+    <a href="#providers"><span class="zh">服务商</span><span class="en">Providers</span></a>
+    <a href="#privacy"><span class="zh">隐私</span><span class="en">Privacy</span></a>
+    <a href="#download"><span class="zh">下载</span><span class="en">Download</span></a>
+  </div>
+  <div class="lang"><button data-set="zh">中文</button><button data-set="en">EN</button></div>
+  <a class="gh" href="https://github.com/wxw1212/agent-quota-windows" target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill"><i></i><span class="zh">v0.6.8 · 免费开源 · Windows 10 / 11</span><span class="en">v0.6.8 · Free &amp; open source · Windows 10 / 11</span></span>
+  <h1 class="wm"><span class="zh">每个 AI 编码 Agent 的额度，<br>抬眼就看见。</span><span class="en">Every AI coding agent quota,<br>at a glance.</span></h1>
+  <p class="sub"><span class="zh">Claude Code、Codex、Cursor、Antigravity 等 33 家服务的剩余额度与重置时间，常驻在 Windows 托盘、顶部灵动岛、屏幕边缘或桌面卡片上。不用再打开网页一个个查。</span><span class="en">Remaining quota and reset times for Claude Code, Codex, Cursor, Antigravity and 29 more — living in your Windows tray, a top island, a screen-edge dock or desktop cards.</span></p>
+  <div class="cta">
+    <a class="btn btn-p" href="https://github.com/wxw1212/agent-quota-windows/releases/latest/download/AgentQuota-Setup-0.6.8.exe">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg>
+      <span class="zh">下载 Windows 安装版</span><span class="en">Download for Windows</span></a>
+    <a class="btn btn-s" href="https://github.com/wxw1212/agent-quota-windows/releases/latest/download/AgentQuota-0.6.8-portable.exe"><span class="zh">便携版 .exe</span><span class="en">Portable .exe</span></a>
+  </div>
+  <p class="meta"><span class="zh">约 82 MB · x64 · 未签名，首次运行如遇 SmartScreen 请点「更多信息 → 仍要运行」</span><span class="en">~82 MB · x64 · Unsigned: on SmartScreen choose “More info → Run anyway”</span></p>
+
+  <div class="stage" aria-hidden="true">
+    <div class="island">
+      <span><img src="assets/logos/claude.png" alt=""><b class="mono">72%</b><em class="mono" style="font-style:normal;color:var(--dim);font-size:10.5px">→14:20</em></span>
+      <i class="sep"></i>
+      <span><img src="assets/logos/codex.png" alt=""><b class="mono">95%</b><em class="mono" style="font-style:normal;color:var(--dim);font-size:10.5px">→01:14</em></span>
+    </div>
+
+    <div class="dock">
+      <div class="ring"><svg width="44" height="44"><circle cx="22" cy="22" r="20.5" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/><circle cx="22" cy="22" r="20.5" fill="none" stroke="#3dd68c" stroke-width="3" stroke-linecap="round" stroke-dasharray="128.8" stroke-dashoffset="42.5"/></svg><img src="assets/logos/antigravity.png" alt=""></div>
+      <div class="ring"><svg width="44" height="44"><circle cx="22" cy="22" r="20.5" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/><circle cx="22" cy="22" r="20.5" fill="none" stroke="#3dd68c" stroke-width="3" stroke-linecap="round" stroke-dasharray="128.8" stroke-dashoffset="6.4"/></svg><img src="assets/logos/codex.png" alt=""></div>
+      <div class="ring"><svg width="44" height="44"><circle cx="22" cy="22" r="20.5" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/><circle cx="22" cy="22" r="20.5" fill="none" stroke="#f5a524" stroke-width="3" stroke-linecap="round" stroke-dasharray="128.8" stroke-dashoffset="105"/></svg><img src="assets/logos/cursor.png" alt="" style="filter:brightness(0) invert(1)"></div>
+    </div>
+
+    <div class="widget">
+      <div class="ch" style="margin:0"><img src="assets/logos/antigravity.png" alt="">Antigravity</div>
+      <div class="big">67%</div>
+      <small class="zh">剩余 · 5h Gemini · 20:27 重置</small><small class="en">left · 5h Gemini · resets 20:27</small>
+    </div>
+
+    <div class="panel">
+      <div class="pc">
+        <div class="card">
+          <div class="ch"><img src="assets/logos/claude.png" alt="">Claude<span class="chip">MAX</span><i class="dot"></i></div>
+          <div class="row"><div class="rt"><span class="tag">5h</span><span class="zh">5 小时窗口</span><span class="en">5-hour window</span></div><div class="steps" data-p="72" data-c="#3dd68c"></div><div class="rf"><b><span class="zh">剩余</span><span class="en">Left</span> 72%</b><em>→ 14:20</em></div></div>
+          <div class="row"><div class="rt"><span class="tag">7d</span><span class="zh">周窗口</span><span class="en">Weekly</span></div><div class="steps" data-p="18" data-c="#f5a524"></div><div class="rf"><b style="color:#e8a85a"><span class="zh">剩余</span><span class="en">Left</span> 18%</b><em>→ 12-09</em></div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><img src="assets/logos/codex.png" alt="">Codex<span class="chip">PLUS</span><i class="dot"></i></div>
+          <div class="row"><div class="rt"><span class="tag">5h</span><span class="zh">5 小时窗口</span><span class="en">5-hour window</span></div><div class="steps" data-p="100" data-c="#0a84ff"></div><div class="rf"><b><span class="zh">剩余</span><span class="en">Left</span> 100%</b><em>→ 01:14</em></div></div>
+        </div>
+      </div>
+      <div class="pf"><i></i><span class="wm" style="color:rgba(255,255,255,.7)">AgentQuota 0.6.8</span>·<span class="zh">刚刚更新</span><span class="en">Updated just now</span></div>
+    </div>
+
+    <div class="task"><span class="mono">ENG</span><span class="tray-ico"><b></b></span><span class="mono">20:53</span></div>
+  </div>
+</div></header>
+
+<section id="features"><div class="wrap">
+  <p class="eyebrow">Features</p>
+  <h2 class="wm"><span class="zh">四种形态，总有一种不打扰你</span><span class="en">Four surfaces. Pick the one that stays out of your way.</span></h2>
+  <p class="lead"><span class="zh">同一份额度数据，可以放在你最顺眼的地方。</span><span class="en">One set of numbers, wherever you like to glance.</span></p>
+  <div class="grid">
+    <div class="f"><div class="ic">▤</div><h3><span class="zh">系统托盘面板</span><span class="en">Tray panel</span></h3><p><span class="zh">11 种托盘图标样式，单击弹出面板：分段进度条、匀速节奏刻度、拖拽排序、剩余/已用一键切换。</span><span class="en">11 tray glyph styles. Click for a panel with stepped meters, pace ticks, drag-to-reorder and used/left toggle.</span></p></div>
+    <div class="f"><div class="ic">◠</div><h3><span class="zh">顶部灵动岛</span><span class="en">Top island</span></h3><p><span class="zh">屏幕顶部的黑色胶囊，额度告急时流光提醒；悬停展开额度、用量、总览三页。</span><span class="en">A black pill at the top of the screen that glows when quota runs low; hover to expand Quota, Usage and Overview.</span></p></div>
+    <div class="f"><div class="ic">◐</div><h3><span class="zh">边缘停靠条</span><span class="en">Edge dock</span></h3><p><span class="zh">贴在屏幕左/右边缘，鼠标碰到才滑出彩色圆环，悬停显示每个窗口的详情卡片。</span><span class="en">Hides on the screen edge and slides out rings on reach; hover a ring for its detail card.</span></p></div>
+    <div class="f"><div class="ic">▦</div><h3><span class="zh">桌面卡片</span><span class="en">Desktop cards</span></h3><p><span class="zh">7 种样式 × 3 种尺寸，想放几张放几张，随意拖动、置顶。</span><span class="en">7 styles × 3 sizes, as many as you want, draggable and pinnable.</span></p></div>
+    <div class="f"><div class="ic">¥</div><h3><span class="zh">本地花费估算</span><span class="en">Local spend estimate</span></h3><p><span class="zh">读取本机 Claude Code / Codex 会话日志，按模型估算花费，含全年热力图，支持 11 种货币。</span><span class="en">Reads local Claude Code / Codex session logs to estimate spend by model, with a yearly heatmap in 11 currencies.</span></p></div>
+    <div class="f"><div class="ic">↗</div><h3><span class="zh">分享卡片</span><span class="en">Share cards</span></h3><p><span class="zh">一键生成 1080px 用量卡片（白 / 黑 / 蓝三种），复制到剪贴板或保存为 PNG。</span><span class="en">Generate a 1080px usage card in White, Black or Blue, copy or save as PNG.</span></p></div>
+  </div>
+
+  <div class="ramp"></div>
+  <div class="rl"><span>0%</span><span class="zh">50% 起由绿渐变到红 · 一眼判断紧迫程度</span><span class="en">Green until 50%, then a continuous ramp to red</span><span>100%</span></div>
+</div></section>
+
+<section id="providers" style="background:#0d0d0f;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <p class="eyebrow">Providers</p>
+  <h2 class="wm"><span class="zh">33 家 AI 编码服务</span><span class="en">33 AI coding providers</span></h2>
+  <p class="lead"><span class="zh">已登录的 CLI 和 IDE 自动识别，其余填入 API Key 即可。</span><span class="en">Signed-in CLIs and IDEs are detected automatically; others just need an API key.</span></p>
+  <div class="logos" id="logos"></div>
+</div></section>
+
+<section id="privacy"><div class="wrap two">
+  <div>
+    <p class="eyebrow">Privacy</p>
+    <h2 class="wm"><span class="zh">数据只留在你的电脑上</span><span class="en">Your data stays on your machine</span></h2>
+    <p class="lead" style="margin-bottom:22px"><span class="zh">没有账号，没有服务器，没有遥测。AgentQuota 直接向各家官方接口查询额度。</span><span class="en">No account, no server, no telemetry. AgentQuota talks directly to each provider's official endpoints.</span></p>
+    <div class="grid" style="margin-top:0;grid-template-columns:1fr">
+      <div class="f"><h3><span class="zh">🔒 DPAPI 加密</span><span class="en">🔒 DPAPI encryption</span></h3><p><span class="zh">手动填写的 API Key / Cookie 通过 Windows DPAPI 加密保存，不写入明文配置。</span><span class="en">Keys and cookies you enter are encrypted with Windows DPAPI, never stored in plain text.</span></p></div>
+      <div class="f"><h3><span class="zh">🌐 代理友好</span><span class="en">🌐 Proxy-friendly</span></h3><p><span class="zh">跟随系统代理，或自定义 HTTP / HTTPS / SOCKS5 代理。</span><span class="en">Follows the system proxy, or set a custom HTTP / HTTPS / SOCKS5 proxy.</span></p></div>
+    </div>
+  </div>
+  <div>
+    <p class="eyebrow" style="margin-bottom:12px"><span class="zh">本地 JSON 接口（可选）</span><span class="en">Local JSON API (optional)</span></p>
+<div class="code"><span class="c"># <span class="zh">仅限本机回环访问</span><span class="en">loopback only</span></span>
+<span class="k">GET</span> http://127.0.0.1:6736/v1/limits
+<span class="k">GET</span> http://127.0.0.1:6736/v1/spend
+
+{
+  "provider": "claude",
+  "windows": [
+    { "id": "5h", "usedPercent": 28,
+      "resetsAt": "2026-12-02T14:20:00Z" }
+  ]
+}</div>
+  </div>
+</div></section>
+
+<section id="download" class="final"><div class="wrap">
+  <img src="assets/icon.png" alt="AgentQuota">
+  <h2 class="wm"><span class="zh">现在就装上</span><span class="en">Get AgentQuota</span></h2>
+  <p class="lead" style="margin:0 auto"><span class="zh">免费、开源、MIT 协议。支持 Windows 10 / 11 x64。</span><span class="en">Free, open source, MIT. Windows 10 / 11 x64.</span></p>
+  <div class="cta">
+    <a class="btn btn-p" href="https://github.com/wxw1212/agent-quota-windows/releases/latest/download/AgentQuota-Setup-0.6.8.exe"><span class="zh">下载安装版</span><span class="en">Download installer</span></a>
+    <a class="btn btn-s" href="https://github.com/wxw1212/agent-quota-windows/releases/latest"><span class="zh">全部版本</span><span class="en">All releases</span></a>
+    <a class="btn btn-s" href="https://github.com/wxw1212/agent-quota-windows"><span class="zh">查看源码</span><span class="en">View source</span></a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span><span class="zh">AgentQuota for Windows · 移植自 <a href="https://github.com/QuotaBar/QuotaBar">QuotaBar</a>（<a href="https://quota.bar/zh/">quota.bar</a>，MIT）</span><span class="en">AgentQuota for Windows · A Windows port of <a href="https://github.com/QuotaBar/QuotaBar">QuotaBar</a> (<a href="https://quota.bar/">quota.bar</a>, MIT)</span></span>
+  <span><span class="zh">各服务商名称与图标归其所有者所有。</span><span class="en">Provider names and logos belong to their owners.</span></span>
+</div></footer>
+
+<script>
+// Stepped meters
+document.querySelectorAll('.steps').forEach(function(el){
+  var n=34,p=+el.dataset.p,c=el.dataset.c,lit=Math.round(n*p/100);
+  for(var i=0;i<n;i++){var s=document.createElement('i');if(i<lit)s.style.background=c;el.appendChild(s);}
+});
+// Providers
+var P=[['claude','Claude Code'],['codex','Codex'],['cursor','Cursor',1],['antigravity','Antigravity'],['copilot','GitHub Copilot'],['gemini','Gemini CLI'],['deepseek','DeepSeek'],['kimi','Kimi Code'],['zhipu','智谱 GLM|Zhipu GLM'],['zai','z.ai'],['qwen','通义千问|Qwen'],['alibaba','阿里云百炼|Alibaba Bailian'],['volcengine','火山方舟|Volcengine Ark'],['minimax','MiniMax'],['manus','Manus',1],['grok','Grok',1],['openrouter','OpenRouter'],['siliconflow','硅基流动|SiliconFlow'],['opencode-go','OpenCode Go'],['mimo','小米 MiMo|Xiaomi MiMo'],['qoder','Qoder'],['windsurf','Windsurf'],['kiro','Kiro'],['claude-platform','Claude Platform'],['openai','OpenAI API'],['trae','Trae'],['cline','Cline'],['kilo','Kilo Code'],['zed','Zed'],['warp','Warp'],['jetbrains','JetBrains AI'],['augment','Augment'],['amp','Amp'],['factory','Factory Droid']];
+var box=document.getElementById('logos');
+P.forEach(function(p){var nm=p[1].split('|');var d=document.createElement('div');d.className='lg';
+ d.innerHTML='<img src="assets/logos/'+p[0]+'.png" alt=""'+(p[2]?' class="neutral"':'')+'>'+(nm.length>1?'<span class="zh">'+nm[0]+'</span><span class="en">'+nm[1]+'</span>':'<span>'+nm[0]+'</span>');box.appendChild(d);});
+// Language
+function setL(l){document.body.dataset.l=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';
+ document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.set===l)});
+ try{localStorage.setItem('aq-lang',l)}catch(e){}}
+var q=new URLSearchParams(location.search).get('lang');
+var saved=null;try{saved=localStorage.getItem('aq-lang')}catch(e){}
+setL(q||saved||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en'));
+document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){setL(b.dataset.set)}});
+</script>
+</body>
+</html>
