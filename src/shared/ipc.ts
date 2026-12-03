@@ -32,6 +32,7 @@ export interface QuotaBarAPI {
   showDockCallout: (provider: ProviderID | null, yOffset?: number, detail?: boolean) => Promise<void>;
   resizeDockCallout: (height: number) => Promise<void>;
   setDockCalloutHovered: (hovered: boolean) => Promise<void>;
+  setIgnoreMouse: (ignore: boolean) => Promise<void>;
   updateDeskCard: (cardId: string, patch: Partial<DeskCard>) => Promise<void>;
   addDeskCard: (nearId?: string) => Promise<void>;
   removeDeskCard: (cardId: string) => Promise<void>;

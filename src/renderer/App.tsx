@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAppState } from './hooks/useAppState';
+import { useClickThrough } from './hooks/useClickThrough';
 import { MenuPanel } from './surfaces/MenuPanel';
 import { DynamicIsland } from './surfaces/DynamicIsland';
 import { EdgeDock } from './surfaces/EdgeDock';
@@ -15,6 +16,8 @@ function parseHashRoute(): string {
 export function App() {
   const [route, setRoute] = useState(parseHashRoute);
   const { state, updateConfig, isZh, isDark } = useAppState();
+  const isOverlay = route === 'island' || route === 'dock' || route === 'dock-callout' || route.startsWith('widget/');
+  useClickThrough(isOverlay);
 
   useEffect(() => {
     const onHash = () => setRoute(parseHashRoute());

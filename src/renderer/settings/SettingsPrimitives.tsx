@@ -178,21 +178,29 @@ export function GlassSegmented<T extends string | number>({
           <button
             key={String(opt.value)}
             type="button"
+            className="qb-seg"
+            data-active={active ? 'true' : 'false'}
+            aria-pressed={active}
             onClick={() => onChange(opt.value)}
             style={{
               flex: 1,
+              minWidth: 0,
               height: 24,
               border: 'none',
+              outline: 'none',
+              appearance: 'none',
+              WebkitAppRegion: 'no-drag',
               borderRadius: 4,
-              background: active ? 'var(--settings-accent)' : 'transparent',
               color: active ? 'var(--settings-ink)' : 'var(--settings-text)',
               fontSize: 12,
               fontWeight: active ? 600 : 400,
               cursor: 'pointer',
               padding: '0 8px',
               whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
               transition: 'background 0.18s var(--ease-strong), color 0.14s ease',
-            }}
+            } as React.CSSProperties}
           >
             {opt.label}
           </button>

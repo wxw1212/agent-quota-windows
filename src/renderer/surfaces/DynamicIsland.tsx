@@ -129,7 +129,7 @@ export function DynamicIsland({
     const showFigs = !cfg.islandIconsOnly || hovered;
     const stripProviders = providers.slice(0, 2);
     return (
-      <div
+      <div data-passthrough
         style={{
           width: '100%',
           height: '100%',
@@ -229,7 +229,7 @@ export function DynamicIsland({
   }
 
   return (
-    <div
+    <div data-passthrough
       style={{
         width: '100%',
         height: '100%',

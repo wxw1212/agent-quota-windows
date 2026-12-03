@@ -65,7 +65,7 @@ export function EdgeDock({
     const fillPct = headlineUsed !== undefined ? shownPercent(headlineUsed, cfg.meterMode) : 0;
     const barColor = headlineUsed !== undefined ? `#${usageRampHex(headlineUsed)}` : 'rgba(255,255,255,0.28)';
     return (
-      <div
+      <div data-passthrough
         style={{
           width: '100%',
           height: '100%',
@@ -118,7 +118,7 @@ export function EdgeDock({
   }
 
   return (
-    <div
+    <div data-passthrough
       onMouseEnter={openDock}
       onMouseLeave={scheduleClose}
       style={{

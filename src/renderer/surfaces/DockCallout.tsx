@@ -63,8 +63,7 @@ export function DockCallout({
 
   return (
     <div
-      onMouseEnter={() => void window.quotabar?.setDockCalloutHovered(true)}
-      onMouseLeave={() => void window.quotabar?.setDockCalloutHovered(false)}
+      data-passthrough
       style={{
         width: '100%',
         height: '100%',
@@ -74,6 +73,8 @@ export function DockCallout({
     >
       <div
         ref={cardRef}
+        onMouseEnter={() => void window.quotabar?.setDockCalloutHovered(true)}
+        onMouseLeave={() => void window.quotabar?.setDockCalloutHovered(false)}
         style={{
           width: '100%',
           maxHeight: '100vh',

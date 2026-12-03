@@ -299,3 +299,10 @@ body,
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
 }
+
+/* Segmented control: explicit states so no native button chrome ever shows */
+.qb-seg { background: transparent; }
+.qb-seg[data-active='false']:hover { background: var(--settings-surface); }
+.qb-seg[data-active='false']:active { background: var(--settings-surface-strong); }
+.qb-seg[data-active='true'] { background: var(--settings-accent); }
+.qb-seg:focus-visible { box-shadow: 0 0 0 2px var(--settings-edge); }

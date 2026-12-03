@@ -998,6 +998,15 @@ class QuotaBarController {
     );
     ipcMain.handle('qb:resizeDockCallout', (_e, height: number) => this.resizeDockCallout(height));
     ipcMain.handle('qb:setDockCalloutHovered', (_e, hovered: boolean) => this.setDockCalloutHovered(hovered));
+    ipcMain.handle('qb:setIgnoreMouse', (e, ignore: boolean) => {
+      const win = BrowserWindow.fromWebContents(e.sender);
+      if (!win || win.isDestroyed()) return;
+      // Only overlay surfaces may become click-through; never the settings/share/panel windows.
+      const overlays = [this.islandWin, this.dockWin, this.dockCalloutWin, ...this.widgetWins.values()];
+      if (!overlays.includes(win)) return;
+      if (ignore) win.setIgnoreMouseEvents(true, { forward: true });
+      else win.setIgnoreMouseEvents(false);
+    });
 
     ipcMain.handle('qb:updateDeskCard', (_e, cardId: string, patch: Partial<DeskCard>) => {
       const cfg = this.configStore.get();

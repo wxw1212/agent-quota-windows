@@ -36,6 +36,7 @@ const api: QuotaBarAPI = {
     ipcRenderer.invoke('qb:showDockCallout', provider, yOffset, detail),
   resizeDockCallout: (height: number) => ipcRenderer.invoke('qb:resizeDockCallout', height),
   setDockCalloutHovered: (hovered: boolean) => ipcRenderer.invoke('qb:setDockCalloutHovered', hovered),
+  setIgnoreMouse: (ignore: boolean) => ipcRenderer.invoke('qb:setIgnoreMouse', ignore),
   updateDeskCard: (cardId: string, patch: Partial<DeskCard>) =>
     ipcRenderer.invoke('qb:updateDeskCard', cardId, patch),
   addDeskCard: (nearId?: string) => ipcRenderer.invoke('qb:addDeskCard', nearId),

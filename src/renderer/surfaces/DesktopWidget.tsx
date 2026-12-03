@@ -140,7 +140,7 @@ export function DesktopWidget({
   };
 
   return (
-    <div
+    <div data-passthrough
       style={{
         width: '100%',
         height: '100%',
