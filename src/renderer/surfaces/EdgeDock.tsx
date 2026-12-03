@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { selectHeadlineWindow } from '../../shared/defaults';
-import { t } from '../../shared/format';
 import { PALETTE, shownPercent, usageRampHex } from '../../shared/usageRamp';
 import type { AppStateSnapshot, ProviderID, QuotaConfig } from '../../shared/types';
 import { ArcRing, ProviderGlyph } from '../components/Primitives';
@@ -85,7 +84,6 @@ export function EdgeDock({
         <div
           onMouseEnter={openDock}
           onClick={openDock}
-          title={t(isZh, 'QuotaBar Edge Dock', 'QuotaBar 边缘停靠条')}
           style={{
             width: 18,
             height: 92,
