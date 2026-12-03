@@ -44,6 +44,7 @@ export interface QuotaBarAPI {
   quitApp: () => Promise<void>;
   onSettingsNavigate: (cb: (payload: { section?: SettingsSection; provider?: ProviderID }) => void) => () => void;
   onDockCalloutUpdate: (cb: (payload: { provider: ProviderID | null; detail: boolean }) => void) => () => void;
+  onOverlayCollapse: (cb: () => void) => () => void;
 }
 
 declare global {

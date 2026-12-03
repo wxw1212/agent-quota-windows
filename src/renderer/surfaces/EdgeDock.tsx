@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { selectHeadlineWindow } from '../../shared/defaults';
 import { t } from '../../shared/format';
 import { PALETTE, shownPercent, usageRampHex } from '../../shared/usageRamp';
@@ -48,18 +48,26 @@ export function EdgeDock({
   };
 
   const scheduleClose = () => {
-    if (cfg.dockAlwaysVisible) {
-      setHoveredId(null);
-      void window.quotabar?.showDockCallout(null);
-      return;
-    }
+    // The main process watches the pointer and folds the strip (and its callout) once
+    // it is off both; here we only drop the hover highlight.
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
-      setExpanded(false);
+      hideTimer.current = null;
       setHoveredId(null);
-      void window.quotabar?.showDockCallout(null);
-      void window.quotabar?.setDockExpanded(false);
     }, 320);
   };
+
+  useEffect(() => {
+    if (!window.quotabar?.onOverlayCollapse) return;
+    return window.quotabar.onOverlayCollapse(() => {
+      if (hideTimer.current) {
+        window.clearTimeout(hideTimer.current);
+        hideTimer.current = null;
+      }
+      setHoveredId(null);
+      setExpanded(false);
+    });
+  }, []);
 
   if (!open) {
     const fillPct = headlineUsed !== undefined ? shownPercent(headlineUsed, cfg.meterMode) : 0;

@@ -638,8 +638,16 @@ class QuotaBarController {
   }
 
   private setIslandExpanded(expanded: boolean, reqH?: number, reqW?: number): void {
+    if (!this.islandWin || this.islandWin.isDestroyed()) {
+      this.islandExpanded = expanded;
+      return;
+    }
+    // A stale expand request (e.g. a resize report that was in flight when the watchdog
+    // folded the panel) must not reopen it once the pointer has gone.
+    if (expanded && !this.islandExpanded && !QuotaBarController.cursorInside(this.islandWin.getBounds(), 6)) {
+      return;
+    }
     this.islandExpanded = expanded;
-    if (!this.islandWin || this.islandWin.isDestroyed()) return;
     const display = this.getTargetDisplay();
     const bounds = display.bounds;
     const cfg = this.configStore.get();
@@ -647,6 +655,85 @@ class QuotaBarController {
     const h = expanded ? Math.min(reqH ?? 310, bounds.height - 80) : 56;
     const x = Math.round(bounds.x + (bounds.width - w) / 2);
     this.islandWin.setBounds({ x, y: bounds.y, width: w, height: h });
+    if (expanded) this.ensureOverlayWatch();
+  }
+
+  // MARK: - Overlay hover watchdog
+  //
+  // Transparent overlay windows are click-through in their empty areas, and on Windows
+  // Chromium does not reliably deliver `mouseleave` once the pointer exits such a window
+  // (especially a non-focusable one). Like the macOS original's global mouse monitors,
+  // the main process polls the cursor and folds whatever the pointer has left.
+
+  private overlayWatchTimer: NodeJS.Timeout | null = null;
+  private islandOutsideSince = 0;
+  private dockOutsideSince = 0;
+
+  private static cursorInside(b: Electron.Rectangle, slack = 2): boolean {
+    const p = screen.getCursorScreenPoint();
+    return p.x >= b.x - slack && p.x < b.x + b.width + slack && p.y >= b.y - slack && p.y < b.y + b.height + slack;
+  }
+
+  private ensureOverlayWatch(): void {
+    if (this.overlayWatchTimer) return;
+    this.islandOutsideSince = 0;
+    this.dockOutsideSince = 0;
+    this.overlayWatchTimer = setInterval(() => this.overlayWatchTick(), 80);
+  }
+
+  private overlayWatchTick(): void {
+    const now = Date.now();
+    let active = false;
+
+    // Top island: fold once the pointer has been off the panel for 300ms.
+    const island = this.islandWin && !this.islandWin.isDestroyed() ? this.islandWin : null;
+    if (island && this.islandExpanded) {
+      active = true;
+      if (QuotaBarController.cursorInside(island.getBounds())) {
+        this.islandOutsideSince = 0;
+      } else if (!this.islandOutsideSince) {
+        this.islandOutsideSince = now;
+      } else if (now - this.islandOutsideSince >= 300) {
+        this.islandOutsideSince = 0;
+        this.setIslandExpanded(false);
+        island.webContents.send('qb:overlayCollapse');
+      }
+    }
+
+    // Edge dock + its callout: fold once the pointer is off both for 320ms.
+    const dock = this.dockWin && !this.dockWin.isDestroyed() ? this.dockWin : null;
+    const callout = this.dockCalloutWin && !this.dockCalloutWin.isDestroyed() ? this.dockCalloutWin : null;
+    const calloutVisible = !!callout && callout.isVisible();
+    const alwaysVisible = this.configStore.get().dockAlwaysVisible;
+    const dockOpen = this.dockExpanded && !alwaysVisible;
+    if (dock && (dockOpen || calloutVisible)) {
+      active = true;
+      const onDock = QuotaBarController.cursorInside(dock.getBounds());
+      const onCallout = calloutVisible && QuotaBarController.cursorInside(callout!.getBounds());
+      this.dockCalloutHovered = !!onCallout;
+      if (onDock || onCallout) {
+        this.dockOutsideSince = 0;
+      } else if (!this.dockOutsideSince) {
+        this.dockOutsideSince = now;
+      } else if (now - this.dockOutsideSince >= 320) {
+        this.dockOutsideSince = 0;
+        if (this.dockHideTimer) {
+          clearTimeout(this.dockHideTimer);
+          this.dockHideTimer = null;
+        }
+        if (calloutVisible) callout!.hide();
+        if (dockOpen) {
+          this.dockExpanded = false;
+          this.syncEdgeDock(this.configStore.get().presentation === 'edgeDock');
+        }
+        dock.webContents.send('qb:overlayCollapse');
+      }
+    }
+
+    if (!active && this.overlayWatchTimer) {
+      clearInterval(this.overlayWatchTimer);
+      this.overlayWatchTimer = null;
+    }
   }
 
   private syncEdgeDock(visible: boolean): void {
@@ -695,12 +782,20 @@ class QuotaBarController {
     }
   }
 
+  private cursorOnDockOrCallout(): boolean {
+    const dock = this.dockWin && !this.dockWin.isDestroyed() ? this.dockWin : null;
+    const callout = this.dockCalloutWin && !this.dockCalloutWin.isDestroyed() ? this.dockCalloutWin : null;
+    if (dock && QuotaBarController.cursorInside(dock.getBounds())) return true;
+    return !!callout && callout.isVisible() && QuotaBarController.cursorInside(callout.getBounds());
+  }
+
   private setDockExpanded(expanded: boolean): void {
     if (expanded && this.dockHideTimer) {
       clearTimeout(this.dockHideTimer);
       this.dockHideTimer = null;
     }
-    if (!expanded && this.dockCalloutHovered) {
+    // The renderer's own leave detection is unreliable on Windows; trust geometry.
+    if (!expanded && this.cursorOnDockOrCallout()) {
       return;
     }
     this.dockExpanded = expanded;
@@ -708,6 +803,8 @@ class QuotaBarController {
       this.dockCalloutWin.hide();
     }
     this.syncEdgeDock(this.configStore.get().presentation === 'edgeDock');
+    if (expanded) this.ensureOverlayWatch();
+    else this.dockWin?.webContents.send('qb:overlayCollapse');
   }
 
   private estimateCalloutHeight(provider: ProviderID, detail: boolean): number {
@@ -737,10 +834,9 @@ class QuotaBarController {
       if (this.dockHideTimer) clearTimeout(this.dockHideTimer);
       this.dockHideTimer = setTimeout(() => {
         this.dockHideTimer = null;
-        if (this.dockCalloutHovered) return;
-        if (this.dockCalloutWin && !this.dockCalloutWin.isDestroyed()) {
-          this.dockCalloutWin.hide();
-        }
+        const callout = this.dockCalloutWin && !this.dockCalloutWin.isDestroyed() ? this.dockCalloutWin : null;
+        if (callout && callout.isVisible() && QuotaBarController.cursorInside(callout.getBounds())) return;
+        callout?.hide();
       }, 220);
       return;
     }
@@ -749,6 +845,7 @@ class QuotaBarController {
       clearTimeout(this.dockHideTimer);
       this.dockHideTimer = null;
     }
+    this.ensureOverlayWatch();
 
     this.dockCalloutYOffset = yOffset;
     this.dockCalloutWidth = detail ? 332 : 286;

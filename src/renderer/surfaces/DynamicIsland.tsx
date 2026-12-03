@@ -90,6 +90,18 @@ export function DynamicIsland({
   };
 
   useEffect(() => {
+    if (!window.quotabar?.onOverlayCollapse) return;
+    return window.quotabar.onOverlayCollapse(() => {
+      if (leaveTimer.current) {
+        window.clearTimeout(leaveTimer.current);
+        leaveTimer.current = null;
+      }
+      setExpanded(false);
+      setHovered(false);
+    });
+  }, []);
+
+  useEffect(() => {
     if (!expanded) return;
     const report = () => {
       const measured = panelRef.current?.scrollHeight;

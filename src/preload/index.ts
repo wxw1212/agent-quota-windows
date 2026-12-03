@@ -60,6 +60,11 @@ const api: QuotaBarAPI = {
     ipcRenderer.on('qb:dockCallout', handler);
     return () => ipcRenderer.removeListener('qb:dockCallout', handler);
   },
+  onOverlayCollapse: (cb) => {
+    const handler = () => cb();
+    ipcRenderer.on('qb:overlayCollapse', handler);
+    return () => ipcRenderer.removeListener('qb:overlayCollapse', handler);
+  },
 };
 
 contextBridge.exposeInMainWorld('quotabar', api);
