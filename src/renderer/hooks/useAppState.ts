@@ -12,7 +12,7 @@ function makeBrowserFallbackState(): AppStateSnapshot {
     if (snap) phases[k as ProviderID] = { kind: 'loaded', snapshot: snap };
   }
   return {
-    version: '0.6.8',
+    version: '0.6.9',
     platform: 'win32',
     systemLocale: navigator.language || 'zh-CN',
     systemDark: window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true,

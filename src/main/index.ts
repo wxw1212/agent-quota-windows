@@ -41,7 +41,7 @@ import { LocalAPIServer } from './services/localApiServer';
 import { renderTrayIcon } from './services/trayIconRenderer';
 import { buildDemoCostSummary, buildDemoServiceStatus, buildDemoSnapshots } from './services/demoData';
 
-const APP_VERSION = '0.6.8';
+const APP_VERSION = '0.6.9';
 const IS_DEV = Boolean(process.env.VITE_DEV_SERVER_URL);
 const PRELOAD_PATH = path.join(__dirname, '../preload/index.js');
 

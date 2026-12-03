@@ -1,7 +1,7 @@
 {
   "name": "quotabar-windows",
   "productName": "QuotaBar",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "description": "Every AI coding quota at a glance on Windows — in the system tray, top island, screen edge dock, or desktop cards.",
   "author": "QuotaBar Windows Contributors",
   "license": "MIT",

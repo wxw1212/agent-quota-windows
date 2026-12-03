@@ -45,7 +45,7 @@ export async function httpRequest(
     const res = await net.fetch(url, {
       method: options.method ?? 'GET',
       headers: {
-        'User-Agent': 'QuotaBar/0.6.8 (Windows)',
+        'User-Agent': 'QuotaBar/0.6.9 (Windows)',
         ...(options.headers ?? {}),
       },
       body: options.body,
