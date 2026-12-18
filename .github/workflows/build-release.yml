@@ -35,7 +35,7 @@ jobs:
 
       - name: Install frontend dependencies
         shell: bash
-        run: rm -f package-lock.json && npm install --ignore-scripts --no-audit --no-fund
+        run: rm -f package-lock.json && npm install --no-audit --no-fund
 
       - name: Build Tauri bundle
         uses: tauri-apps/tauri-action@v0
