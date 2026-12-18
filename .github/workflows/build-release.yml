@@ -34,7 +34,7 @@ jobs:
           workspaces: src-tauri
 
       - name: Install frontend dependencies
-        run: npm install
+        run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Build Tauri bundle
         uses: tauri-apps/tauri-action@v0
