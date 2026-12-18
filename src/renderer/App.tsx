@@ -53,6 +53,7 @@ export function App() {
         style={{
           width: '100%',
           height: '100%',
+          overflowY: 'auto',
           background: '#101112',
           padding: 24,
           display: 'flex',
@@ -61,7 +62,7 @@ export function App() {
           color: '#fff',
         }}
       >
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start', flexShrink: 0 }}>
           <div style={{ height: 640 }}>
             <MenuPanel state={state} isZh={isZh} updateConfig={updateConfig} />
           </div>
@@ -80,7 +81,7 @@ export function App() {
             />
           </div>
         </div>
-        <div style={{ height: 680, borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)' }}>
+        <div style={{ height: 680, flexShrink: 0, borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)' }}>
           <SettingsWindow state={state} isZh={isZh} isDark={isDark} updateConfig={updateConfig} />
         </div>
       </div>

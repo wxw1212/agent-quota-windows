@@ -151,6 +151,7 @@ export function SettingsWindow({
         {/* Drag titlebar area + Identity */}
         <div
           className="app-drag"
+          data-tauri-drag-region
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -255,6 +256,7 @@ export function SettingsWindow({
         {/* Frameless Windows top bar drag region + window controls */}
         <div
           className="app-drag"
+          data-tauri-drag-region
           style={{
             height: 34,
             display: 'flex',
