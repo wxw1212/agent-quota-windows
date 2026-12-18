@@ -31,14 +31,21 @@
   <img src="docs/screenshots/island.png" alt="QuotaBar 顶部灵动岛" width="75%" />
 </p>
 
-### 3. 设置中心（33 家服务商 & 统一配置）
+### 3. 屏幕边缘停靠条（Edge Dock）
+- 停靠屏幕左/右侧边缘，平时自动收起不占空间，鼠标悬停滑出服务商圆环条（连续绿→橄榄→琥珀→红 `UsageRamp` 色阶）与独立悬浮详情卡片（展示 5h / 7d 窗口剩余额度与重置倒计时）。
+
+<p align="center">
+  <img src="docs/screenshots/edge-dock.jpg" alt="QuotaBar 屏幕边缘停靠条与悬浮详情卡片" width="85%" />
+</p>
+
+### 4. 设置中心（33 家服务商 & 统一配置）
 - 自动探测本机 Claude Code、Codex CLI、Cursor、Antigravity、GitHub Copilot 等凭证，手动填写的 API Key / Cookie 通过 **Windows DPAPI**（Rust `CryptProtectData`）加密保存，不写入明文配置。
 
 <p align="center">
   <img src="docs/screenshots/settings.png" alt="QuotaBar 设置面板" width="90%" />
 </p>
 
-### 4. 用量热力图与 1080px 分享卡片工作室
+### 5. 用量热力图与 1080px 分享卡片工作室
 - Rust `rayon` 多线程并行扫描本机 `~/.claude/projects/**/*.jsonl` 与 `~/.codex/sessions/**/*.jsonl`（精确去重与缓存 token 扣减），支持 11 种货币实时汇率、全年热力图，以及 **白卡 / 黑卡 / 蓝卡** 一键导出或复制到剪贴板。
 
 <p align="center">
